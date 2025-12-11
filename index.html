@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Employee Management</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="script.js"></script>
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="container">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <span class="theme-icon">🌙</span>
+          <span class="theme-text">Dark</span>
+        </button>
+        <h1>Employee Management</h1>
+        <p class="subtitle">Organize your team with intuitive CRUD tools.</p>
+      </div>
+    </header>
+    <main class="container">
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Employee Details</h2>
+          <button type="button" class="btn ghost" id="resetFormBtn">Reset</button>
+        </div>
+        <form id="employeeForm" novalidate>
+          <input type="hidden" id="employeeId" />
+          <div class="grid">
+            <label class="field">
+              <span>Name</span>
+              <input type="text" id="name" required placeholder="Jane Doe" />
+              <small class="error" data-error-for="name"></small>
+            </label>
+            <label class="field">
+              <span>Email</span>
+              <input
+                type="email"
+                id="email"
+                required
+                placeholder="jane@company.com"
+              />
+              <small class="error" data-error-for="email"></small>
+            </label>
+            <label class="field">
+              <span>Department</span>
+              <input
+                type="text"
+                id="department"
+                required
+                placeholder="Product Design"
+              />
+              <small class="error" data-error-for="department"></small>
+            </label>
+            <label class="field">
+              <span>Designation</span>
+              <input
+                type="text"
+                id="designation"
+                required
+                placeholder="Lead Designer"
+              />
+              <small class="error" data-error-for="designation"></small>
+            </label>
+            <label class="field">
+              <span>Salary (₹)</span>
+              <input
+                type="number"
+                id="salary"
+                required
+                min="0"
+                step="0.01"
+                placeholder="800000"
+              />
+              <small class="error" data-error-for="salary"></small>
+            </label>
+            <label class="field">
+              <span>Status</span>
+              <select id="status" required>
+                <option value="Active">Active</option>
+                <option value="On Leave">On Leave</option>
+                <option value="Resigned">Resigned</option>
+              </select>
+              <small class="error" data-error-for="status"></small>
+            </label>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn primary" id="submitBtn">
+              Add Employee
+            </button>
+            <button type="button" class="btn secondary" id="cancelEditBtn">
+              Cancel Edit
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Team Directory</h2>
+          <div class="controls">
+            <input
+              type="search"
+              id="search"
+              placeholder="Search by name, department, or designation..."
+            />
+            <select id="filterStatus">
+              <option value="All">All Statuses</option>
+              <option value="Active">Active</option>
+              <option value="On Leave">On Leave</option>
+              <option value="Resigned">Resigned</option>
+            </select>
+            <select id="sortBy">
+              <option value="name">Sort by Name</option>
+              <option value="department">Sort by Department</option>
+              <option value="salary-high">Salary: High to Low</option>
+              <option value="salary-low">Salary: Low to High</option>
+              <option value="newest">Newest First</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-content">
+              <div class="stat-value" id="totalEmployees">0</div>
+              <div class="stat-label">Total Employees</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-content">
+              <div class="stat-value" id="activeEmployees">0</div>
+              <div class="stat-label">Active</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🏖️</div>
+            <div class="stat-content">
+              <div class="stat-value" id="onLeaveEmployees">0</div>
+              <div class="stat-label">On Leave</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">💰</div>
+            <div class="stat-content">
+              <div class="stat-value" id="avgSalary">₹0</div>
+              <div class="stat-label">Avg Salary</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table id="employeeTable">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Department</th>
+                <th>Designation</th>
+                <th>Salary</th>
+                <th>Status</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="employeeTableBody">
+              <tr class="empty">
+                <td colspan="7">No employees yet. Add your first teammate!</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination" id="pagination" style="display: none;">
+          <button class="btn ghost" id="prevPage" disabled>← Previous</button>
+          <span class="page-info" id="pageInfo">Page 1 of 1</span>
+          <button class="btn ghost" id="nextPage" disabled>Next →</button>
+        </div>
+      </section>
+
+      <section class="panel" id="exportPanel">
+        <div class="panel-header">
+          <h2>Export & Bulk Actions</h2>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn secondary" id="exportCSV">
+            📥 Export to CSV
+          </button>
+          <button type="button" class="btn secondary" id="exportJSON">
+            📄 Export to JSON
+          </button>
+          <button type="button" class="btn secondary" id="printReport">
+            🖨️ Print Report
+          </button>
+          <button type="button" class="btn ghost" id="clearAllData">
+            🗑️ Clear All Data
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <template id="employeeRowTemplate">
+      <tr>
+        <td data-field="name"></td>
+        <td data-field="email"></td>
+        <td data-field="department"></td>
+        <td data-field="designation"></td>
+        <td data-field="salary"></td>
+        <td>
+          <span class="status-chip" data-field="status"></span>
+        </td>
+        <td class="actions-col">
+          <button type="button" class="icon-btn edit" data-action="edit">
+            ✏️
+          </button>
+          <button type="button" class="icon-btn delete" data-action="delete">
+            🗑️
+          </button>
+        </td>
+      </tr>
+    </template>
+  </body>
+</html>
+
